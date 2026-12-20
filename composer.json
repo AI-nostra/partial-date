@@ -1,0 +1,45 @@
+{
+    "name": "ai-nostra/partial-date",
+    "description": "Dates known to year, month or day precision, with comparisons, casts and validation for Laravel.",
+    "type": "library",
+    "license": "MIT",
+    "keywords": ["laravel", "date", "partial-date", "edtf", "imprecise-date"],
+    "homepage": "https://github.com/AI-nostra/partial-date",
+    "support": {
+        "issues": "https://github.com/AI-nostra/ecosystem/issues",
+        "source": "https://github.com/AI-nostra/partial-date"
+    },
+    "require": {
+        "php": "^8.4",
+        "illuminate/support": "^13.0"
+    },
+    "require-dev": {
+        "orchestra/testbench": "^11.5",
+        "pestphp/pest": "^5.4"
+    },
+    "autoload": {
+        "psr-4": {
+            "AiNostra\\PartialDate\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "AiNostra\\PartialDate\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "AiNostra\\PartialDate\\PartialDateServiceProvider"
+            ]
+        }
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}
