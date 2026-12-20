@@ -26,14 +26,33 @@ use InvalidArgumentException;
  *     Person::where('born_on_to', '<', '2008-01-01');   // definitely born before 2008
  *     Person::where('born_on_from', '<', '2008-01-01'); // possibly born before 2008
  *
+ * With the conventional column names created by `$table->partialDate('born_on')`
+ * (born_on_earliest, born_on_latest), use the shortcut:
+ *
+ *     'born_on' => AsPartialDate::withBounds(),   // same as AsPartialDate::class.':bounds'
+ *
  * @implements CastsAttributes<PartialDate, PartialDate|DateTimeInterface|string|null>
  */
 final readonly class AsPartialDate implements CastsAttributes
 {
+    public const string BOUNDS = 'bounds';
+
+    public const string EARLIEST_SUFFIX = '_earliest';
+
+    public const string LATEST_SUFFIX = '_latest';
+
     public function __construct(
         private ?string $earliestColumn = null,
         private ?string $latestColumn = null,
     ) {}
+
+    /**
+     * Cast definition that also writes {column}_earliest and {column}_latest.
+     */
+    public static function withBounds(): string
+    {
+        return self::class.':'.self::BOUNDS;
+    }
 
     /**
      * @param  array<string, mixed>  $attributes
@@ -62,15 +81,28 @@ final readonly class AsPartialDate implements CastsAttributes
         };
 
         $stored = [$key => $date?->toString()];
+        [$earliestColumn, $latestColumn] = $this->boundColumns($key);
 
-        if ($this->earliestColumn !== null) {
-            $stored[$this->earliestColumn] = $date?->earliest()->toDateString();
+        if ($earliestColumn !== null) {
+            $stored[$earliestColumn] = $date?->earliest()->toDateString();
         }
 
-        if ($this->latestColumn !== null) {
-            $stored[$this->latestColumn] = $date?->latest()->toDateString();
+        if ($latestColumn !== null) {
+            $stored[$latestColumn] = $date?->latest()->toDateString();
         }
 
         return $stored;
+    }
+
+    /**
+     * @return array{0: string|null, 1: string|null}
+     */
+    private function boundColumns(string $key): array
+    {
+        if ($this->earliestColumn === self::BOUNDS && $this->latestColumn === null) {
+            return [$key.self::EARLIEST_SUFFIX, $key.self::LATEST_SUFFIX];
+        }
+
+        return [$this->earliestColumn, $this->latestColumn];
     }
 }
